@@ -1,0 +1,41 @@
+[
+  {
+    "id": "BK-48213",
+    "guest": "Aarav Sharma",
+    "mobile": "98xxxxxx10",
+    "property": "Dreamscape Hotels",
+    "roomType": "Deluxe King",
+    "room": "101",
+    "checkIn": "2026-12-17T14:00:00+05:30",
+    "checkOut": "2026-12-18T11:00:00+05:30",
+    "kyc": "VERIFIED",
+    "payment": "PAID",
+    "status": "CONFIRMED"
+  },
+  {
+    "id": "BK-51007",
+    "guest": "Priya Nair",
+    "mobile": "98xxxxxx43",
+    "property": "Dreamscape Hotels",
+    "roomType": "Family Suite",
+    "room": "103",
+    "checkIn": "2026-12-17T14:00:00+05:30",
+    "checkOut": "2026-12-19T11:00:00+05:30",
+    "kyc": "VERIFIED",
+    "payment": "PAID",
+    "status": "CONFIRMED"
+  },
+  {
+    "id": "BK-60420",
+    "guest": "Rahul Verma",
+    "mobile": "99xxxxxx88",
+    "property": "Dreamscape Hotels",
+    "roomType": "Standard Queen",
+    "room": "105",
+    "checkIn": "2026-12-17T14:00:00+05:30",
+    "checkOut": "2026-12-18T11:00:00+05:30",
+    "kyc": "PENDING",
+    "payment": "PAID",
+    "status": "CONFIRMED"
+  }
+]

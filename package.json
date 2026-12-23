@@ -1,0 +1,18 @@
+{
+  "name": "fracspace-kiosk-server",
+  "version": "1.0.0",
+  "description": "Mock bookings API + MIFARE Classic 1K key-card encoder service (PC/SC) for the Fracspace kiosk demo",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "mock": "node index.js --mock",
+    "dolphy": "node index.js --dolphy"
+  },
+  "dependencies": {
+    "cors": "2.8.6",
+    "express": "5.3.0"
+  },
+  "optionalDependencies": {
+    "nfc-pcsc": "0.8.1"
+  }
+}

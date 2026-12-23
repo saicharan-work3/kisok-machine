@@ -1,0 +1,36 @@
+FRACSPACE KIOSK — laptop server + kiosk screen (REAL card encoder)
+
+This issues REAL ORBITA guest key cards directly through the encoder (DCRF32.dll).
+No ORBITA / LockingSystem software needs to be running — just close it so the
+encoder is free. ("dolphy_encode.py" is only a filename kept from the old demo;
+it is now our own dcrf32 encoder, NOT the ORBITA software.)
+
+Files in this folder:
+  index.js             kiosk + bookings server
+  dolphy_encode.py     our real card encoder (needs 32-bit Python + DCRF32.dll)
+  orbita_card.py       tool to capture a room's templates (one-time per room)
+  orbita_rooms.json    captured room templates (starter has room 302)
+  bookings.json        demo bookings (includes a room 302 booking)
+  public\index.html    the kiosk screen
+
+ONE-TIME:
+  1. Install Node.js (nodejs.org) and 32-bit Python (python.org, 32-bit installer).
+  2. In this folder run:  npm install
+
+CAPTURE EACH ROOM ONCE (so the encoder knows its template):
+  - In ORBITA, make the room's guest card, put it on the encoder, then run:
+      py -3.14-32 orbita_card.py capture 101 guest
+      py -3.14-32 orbita_card.py capture 101 function   (for the setup card)
+  - Repeat for every room. (Room 302 is already included as a sample.)
+
+RUN THE KIOSK (real encoder):
+  1. Close the ORBITA LockingSystem app.
+  2. Point Node at 32-bit Python and start in dolphy mode:
+       set PYTHON=C:\Users\<you>\AppData\Local\Programs\Python\Python314-32\python.exe
+       npm run dolphy
+  3. Open Chrome at http://localhost:4000 and press F11. That's the kiosk.
+
+  (npm run mock  = no hardware, simulated card, for UI testing only.)
+
+Check-in encodes a real card; Check-out clears it; Read shows room + expiry.
+A booking's room must have a captured template in orbita_rooms.json.

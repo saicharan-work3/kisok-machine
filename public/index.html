@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fracspace kiosk</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1a2b;--mut:#5b5670;--vio:#6d4ae0;--teal:#2aa6b8;--pink:#e8508a;--or:#ff8a5c;--ok:#159a8f;--bad:#d6336c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:18px/1.45 "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:#f6f4fb;background-image:radial-gradient(circle at 0 0,rgba(139,92,246,.22),transparent 45%),radial-gradient(circle at 100% 100%,rgba(63,208,201,.25),transparent 45%),radial-gradient(circle at 100% 0,rgba(255,170,120,.16),transparent 40%);display:flex;flex-direction:column;user-select:none}
+h1{font:800 clamp(30px,4vw,46px)/1.08 "Red Hat Display";margin-bottom:8px}
+h2{font:800 24px "Red Hat Display"}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:rgba(255,255,255,.65);backdrop-filter:blur(14px);border-bottom:1px solid rgba(91,63,209,.12)}
+.logo{font:800 24px "Red Hat Display";color:#3b2a9e}.logo i{display:inline-block;width:12px;height:12px;border-radius:4px;background:linear-gradient(135deg,#8b5cf6,#3fd0c9);margin-right:8px}
+.clock{display:flex;gap:16px;align-items:center;color:var(--mut);font-size:15px}.clock b{font:700 22px "Red Hat Display";color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;background:var(--bad)}.dot.on{background:#22c55e}
+main{flex:1;padding:36px 32px;max-width:1100px;width:100%;margin:0 auto;display:flex;flex-direction:column}
+.sub{color:var(--mut);margin-bottom:24px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.tile,.card,.opt{background:rgba(255,255,255,.65);backdrop-filter:blur(16px);border:1px solid #fff;border-radius:22px;box-shadow:0 14px 30px -18px rgba(59,42,158,.45),inset 0 1px 0 #fff}
+.tile{min-height:190px;padding:22px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;font:inherit;color:inherit;transition:transform .12s}
+.tile:active,.opt:active{transform:scale(.97)}
+.tile b{font:800 24px "Red Hat Display";margin-top:auto}.tile span{color:var(--mut);font-size:15px}
+.ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:20px}
+.opt{display:flex;gap:18px;align-items:center;padding:22px;cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+.opt b{font:800 22px "Red Hat Display";display:block}.opt span{color:var(--mut);font-size:15px}
+.card{padding:18px 22px;display:flex;flex-wrap:wrap;gap:24px;margin-bottom:14px}
+.card small{display:block;color:var(--mut);font-size:13px}.card strong{font-size:19px}
+.row{display:flex;gap:14px;margin-top:auto;padding-top:26px;flex-wrap:wrap}
+button.b{font:700 18px "Red Hat Text";min-height:62px;padding:0 30px;border-radius:16px;border:0;cursor:pointer}
+.pri{background:linear-gradient(90deg,#6d4ae0,#3fb6c9);color:#fff;flex:1;box-shadow:0 12px 24px -12px #6d4ae0}
+.sec{background:rgba(255,255,255,.8);color:var(--ink);border:1px solid rgba(91,63,209,.2)!important}
+button:disabled{opacity:.4}
+.inp{font:800 34px "Red Hat Display";letter-spacing:4px;text-align:center;padding:16px;border-radius:18px;border:2px solid rgba(91,63,209,.25);background:#fff;width:100%;max-width:420px;margin:0 auto 18px;display:block;min-height:76px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:0 auto}
+.pad button{font:800 28px "Red Hat Display";min-height:76px;border-radius:16px;border:1px solid #fff;background:rgba(255,255,255,.7);cursor:pointer}
+.err{color:var(--bad);font-weight:700;text-align:center;min-height:28px;margin-top:12px}
+.wait{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:30px}
+.pulse{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#fff 45%,transparent 46%);margin-bottom:16px}
+.pulse::before,.pulse::after{content:"";position:absolute;inset:0;border:3px solid var(--vio);border-radius:50%;animation:p 2s infinite}.pulse::after{animation-delay:1s}
+@keyframes p{from{transform:scale(.55);opacity:1}to{transform:scale(1.15);opacity:0}}
+.ok{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#6d4ae0,#3fd0c9);color:#fff;display:grid;place-items:center;font:800 56px "Red Hat Display";margin:10px auto 18px}.ok.bad{background:linear-gradient(135deg,#ff7aa8,#e8452c)}
+.big{font:800 64px "Red Hat Display";color:#3b2a9e}
+code{font-size:15px;word-break:break-all}
+.foot{display:flex;justify-content:space-between;color:#8a85a0;font-size:14px;padding:14px 32px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bar"><span class="logo"><i></i>fracspace</span><span class="clock"><span id="mod"><span class="dot"></span>NFC module</span><span id="date"></span><b id="time"></b><span>EN</span></span></div>
+<main id="m"></main>
+<div class="foot"><span>Need help? Call the duty manager</span><span>Dreamscape Hotels · Lobby kiosk 01</span></div>
+<script>
+{
+const m=document.getElementById('m');
+const S={};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,o={}){const r=await fetch(p,{headers:{'content-type':'application/json'},...o,body:o.body&&JSON.stringify(o.body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Request failed');return j}
+const when=iso=>new Date(iso).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const icon=(d,c)=>`<span class="ic" style="background:${c}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+const I={check:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4M16 12l2 2 3-4"/>',out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',read:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',bed:'<path d="M3 18v-6a3 3 0 013-3h12a3 3 0 013 3v6M3 14h18M6 9V6h5v3"/>',nfc:'<path d="M8.5 7.5a6 6 0 010 9"/><path d="M12 5a10 10 0 010 14"/><path d="M15.5 2.5a14 14 0 010 19"/>',key:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'};
+let timer=null,job=null;
+function stopJob(){clearInterval(timer);timer=null;if(job){api('/api/nfc/jobs/'+job,{method:'DELETE'}).catch(()=>{});job=null}}
+function go(v,...a){stopJob();S.view=v;V[v](...a)}
+const home='<button class="b sec" data-go="home">Cancel</button>';
+// run an NFC job on the Samsung and wait for the result
+async function nfc(type,onOk,onErr){
+  try{const j=await api('/api/nfc/jobs',{method:'POST',body:{type,bookingId:S.b&&S.b.id}});job=j.id;
+    timer=setInterval(async()=>{try{const r=await api('/api/nfc/jobs/'+job);if(r.state==='done'){clearInterval(timer);job=null;r.result.ok?onOk(r.result):onErr(r.result.error)}}catch(e){}},500)}
+  catch(e){onErr(e.message)}
+}
+const waitScreen=(title,sub,col='var(--vio)')=>`<div class="wait"><div class="pulse" style="--vio:${col}"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round">${I.nfc}</svg></div><h1>${title}</h1><p class="sub">${sub}</p><div class="err" id="er"></div></div><div class="row">${home}</div>`;
+const V={
+home(){S.b=null;S.flow=null;S.otp='';S.id='';m.innerHTML=`<h1>Welcome</h1><p class="sub">Check in or check out in under two minutes. No queue.</p><div class="grid">
+<button class="tile" data-f="checkin">${icon(I.check,'linear-gradient(135deg,#8b5cf6,#6d4ae0)')}<b>Already booked</b><span>Tap your phone or enter your booking ID</span></button>
+<button class="tile" data-f="checkout">${icon(I.out,'linear-gradient(135deg,#ff7aa8,#e8508a)')}<b>Check-out</b><span>Return your key card</span></button>
+<button class="tile" data-go="readWait">${icon(I.read,'linear-gradient(135deg,#3fd0c9,#2aa6b8)')}<b>Read a card</b><span>See what's on a key card</span></button>
+<button class="tile" data-go="walkin">${icon(I.bed,'linear-gradient(135deg,#ffb36b,#ff8a5c)')}<b>Book now</b><span>New stay, no booking yet</span></button></div>`},
+walkin(){m.innerHTML=`<h1>Book in the Fracspace app</h1><p class="sub">Book and finish KYC on your phone in about a minute, then come back and tap "Already booked".</p><div class="row">${home}</div>`},
+how(){m.innerHTML=`<h1>${S.flow==='checkout'?'Check-out':'Find your booking'}</h1><p class="sub">Choose either option. Both work the same.</p>
+<div style="display:grid;gap:16px"><button class="opt" data-go="tapPhone">${icon(I.nfc,'linear-gradient(135deg,#8b5cf6,#6d4ae0)')}<span><b>Tap your phone</b>Open My stay in the Fracspace app and hold your phone to the reader</span></button>
+<button class="opt" data-go="bid">${icon(I.key,'linear-gradient(135deg,#3fd0c9,#2aa6b8)')}<span><b>Booking ID + OTP</b>Type your booking ID and the live code from your app</span></button></div><div class="row">${home}</div>`},
+tapPhone(){m.innerHTML=waitScreen('Tap your phone','Open <b>My stay</b> in the Fracspace app and hold the back of your phone to the NFC reader.');
+  nfc('phone',r=>{S.b=r.booking;next()},e=>{const el=document.getElementById('er');if(el)el.textContent=e;setTimeout(()=>S.view==='tapPhone'&&V.tapPhone(),2500)})},
+bid(){m.innerHTML=`<h1>Enter your booking ID</h1><p class="sub">It's on your confirmation and in the Fracspace app.</p><div class="inp" id="iv">BK-${esc(S.id)}</div>
+<div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="err" id="er"></div><div class="row"><button class="b sec" data-go="how">Back</button></div>`;S.pad='id'},
+otp(){m.innerHTML=`<h1>Hi ${esc(S.b.guest.split(' ')[0])}, enter your OTP</h1><p class="sub">The 6-digit code refreshing in your Fracspace app right now.</p><div class="inp" id="iv">${esc(S.otp)||'&nbsp;'}</div>
+<div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="err" id="er"></div><div class="row"><button class="b sec" data-go="bid">Back</button></div>`;S.pad='otp'},
+kyc(){m.innerHTML=`<h1>Complete your KYC</h1><p class="sub">You haven't finished KYC before arrival. It's needed before we can hand over a key.</p><div style="display:grid;gap:16px">
+${[['DigiLocker','Aadhaar, DL or PAN · Indian guests'],['Passport','Passport + visa · foreign guests']].map(([k,d])=>`<button class="opt" data-kyc="${k}"><span><b>${k}</b>${d}, then a live selfie</span></button>`).join('')}</div><div class="row">${home}</div>`},
+kycBusy(){m.innerHTML=`<div class="wait"><div class="pulse"></div><h1>Verifying ID and selfie…</h1><p class="sub">Face match in progress.</p></div>`},
+details(){const b=S.b;m.innerHTML=`<h1>Your room is ready</h1><p class="sub">Please confirm your booking.</p>
+<div class="card"><div><small>Booking</small><strong>${esc(b.id)}</strong></div><div><small>Guest</small><strong>${esc(b.guest)}</strong></div><div><small>Property</small><strong>${esc(b.property)}</strong></div></div>
+<div class="card"><div><small>Room</small><div class="big">${esc(b.room)}</div></div><div><small>Type</small><strong>${esc(b.roomType)}</strong></div><div><small>Check-out</small><strong>${when(b.checkOut)}</strong></div></div>
+<div class="card"><div><small>KYC</small><strong style="color:var(--ok)">Verified</strong></div><div><small>Payment</small><strong style="color:var(--ok)">Paid</strong></div></div>
+<div class="row"><button class="b sec" data-go="home">Not me</button><button class="b pri" data-go="encode">Get my key card</button></div>`},
+encode(){m.innerHTML=waitScreen('Place a key card on the encoder','Put a card on the desk encoder. Keep it there until the screen changes.');
+  api('/api/encode',{method:'POST',body:{bookingId:S.b.id}}).then(r=>{r.text=r.text||r.payload||'';S.res=r;V.done()}).catch(e=>{const el=document.getElementById('er');if(el)el.textContent=e.message+' Try again.';setTimeout(()=>S.view==='encode'&&V.encode(),2500)})},
+done(){const r=S.res;m.innerHTML=`<div class="ok">✓</div><h1 style="text-align:center">You're checked in, ${esc(r.booking.guest.split(' ')[0])}</h1><p class="sub" style="text-align:center;margin:0 auto 20px">Room ${esc(r.booking.room)}. Take your key card. It opens your door until ${when(r.booking.checkOut)}.</p>
+<div class="card"><div><small>Card UID</small><strong>${esc(r.uid)}</strong></div><div><small>Status</small><strong style="color:var(--ok)">CHECKED IN</strong></div></div><div class="card"><div><small>Written to card</small><code>${esc(r.text)}</code></div></div>
+<div class="row"><button class="b pri" data-go="home">Finish</button></div>`;setTimeout(()=>S.view==='done'&&go('home'),30000)},
+returnCard(){m.innerHTML=waitScreen('Place your key card on the encoder',`Check-out for ${esc(S.b.guest)}, room ${esc(S.b.room)}.`,'#e8508a');
+  api('/api/checkout',{method:'POST',body:{bookingId:S.b.id}}).then(r=>{S.res=r;V.outDone()}).catch(e=>{const el=document.getElementById('er');if(el)el.textContent=e.message;setTimeout(()=>S.view==='returnCard'&&V.returnCard(),3000)})},
+outDone(){m.innerHTML=`<div class="ok">✓</div><h1 style="text-align:center">Checked out</h1><p class="sub" style="text-align:center;margin:0 auto">Thanks for staying, ${esc(S.b.guest.split(' ')[0])}. Your card was cleared. Please drop it in the box.</p><div class="row"><button class="b pri" data-go="home">Finish</button></div>`;setTimeout(()=>S.view==='outDone'&&go('home'),20000)},
+readWait(){m.innerHTML=waitScreen('Place a card on the encoder','Reads the booking stored on a key card.','#2aa6b8');
+  api('/api/card').then(r=>{S.res=r;V.readInfo()}).catch(e=>{const el=document.getElementById('er');if(el)el.textContent=e.message})},
+readInfo(){const r=S.res;m.innerHTML=`<h1>Card contents</h1><div class="card"><div><small>UID</small><strong>${esc(r.uid)}</strong></div><div><small>State</small><strong>${r.blank?'Blank / not ours':'Encoded'}</strong></div></div>
+${r.blank?'':`<div class="card"><div><small>Booking</small><strong>${esc(r.bookingId)}</strong></div><div><small>Room</small><strong>${esc(r.room)}</strong></div><div><small>Expires</small><strong>${esc(r.checkOut||'-')}</strong></div><div><small>Guest</small><strong>${esc(r.guest)}</strong></div><div><small>Issued for this card</small><strong style="color:${r.uidMatchesBooking?'var(--ok)':'var(--bad)'}">${r.uidMatchesBooking?'Yes':'No'}</strong></div></div>`}
+<div class="card"><div><small>Raw</small><code>${esc(r.text||'(empty)')}</code></div></div><div class="row"><button class="b sec" data-go="readWait">Read another</button><button class="b pri" data-go="home">Done</button></div>`}
+};
+function next(){ // after the guest is identified
+  if(S.flow==='checkout'){if(S.b.status!=='CHECKED_IN'){go('home');alertMsg('This booking is not checked in.');return}go('returnCard')}
+  else{if(S.b.status==='CHECKED_IN'){alertMsg('Already checked in. Use Check-out, or ask staff for a new card.');go('home');return}go(S.b.kyc==='VERIFIED'?'details':'kyc')}
+}
+function alertMsg(t){setTimeout(()=>{m.insertAdjacentHTML('beforeend',`<div class="err">${esc(t)}</div>`)},0)}
+m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.f){S.flow=d.f;go('how');return}
+  if(d.go){go(d.go);return}
+  if(d.kyc){go('kycBusy');await new Promise(r=>setTimeout(r,2000));S.b=await api(`/api/bookings/${S.b.id}/kyc`,{method:'POST',body:{method:d.kyc}});go('details');return}
+  if(d.k!==undefined){const er=document.getElementById('er');er.textContent='';const k=d.k,key=S.pad==='id'?'id':'otp',max=S.pad==='id'?5:6;
+    if(k==='⌫')S[key]=S[key].slice(0,-1);else if(k!=='✓'&&S[key].length<max)S[key]+=k;
+    document.getElementById('iv').innerHTML=S.pad==='id'?'BK-'+esc(S.id):(esc(S.otp)||'&nbsp;');
+    if(k==='✓'||S[key].length===max){
+      try{if(S.pad==='id'){S.b=await api('/api/bookings/BK-'+S.id);S.otp='';go('otp')}
+        else{await api('/api/verify',{method:'POST',body:{bookingId:S.b.id,code:S.otp}});next()}}
+      catch(x){er.textContent=x.message;S[key]=''}}
+  }
+});
+const tick=()=>{const n=new Date();document.getElementById('time').textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});document.getElementById('date').textContent=n.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
+tick();setInterval(tick,10000);
+setInterval(()=>api('/api/nfc/status').then(s=>document.querySelector('#mod .dot').classList.toggle('on',s.moduleOnline)).catch(()=>{}),2000);
+go('home');
+}
+</script></body></html>
